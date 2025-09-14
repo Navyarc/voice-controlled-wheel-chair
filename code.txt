@@ -1,0 +1,102 @@
+ #include <SoftwareSerial.h>
+ SoftwareSerial bluetooth(7, 6); // RX, TX
+ #define IN1 8
+ // IN1 for Motor A (Left Motor)
+ #define IN2 9
+ #define IN3 10
+ #define IN4 11
+ #define ENA 5
+ #define ENB 6
+ // IN2 for Motor A (Left Motor)
+ // IN3 for Motor B (Right Motor)
+ // IN4 for Motor B (Right Motor)
+ // Enable pin for Motor A (PWM)
+ // Enable pin for Motor B (PWM)
+ void setup() {
+ Serial.begin(9600);
+ bluetooth.begin(9600);
+ // Set motor control pins as outputs
+ pinMode(IN1, OUTPUT);
+ pinMode(IN2, OUTPUT);
+ pinMode(IN3, OUTPUT);
+ pinMode(IN4, OUTPUT);
+ pinMode(ENA, OUTPUT);
+ pinMode(ENB, OUTPUT);
+ // Enable motors (set ENA and ENB HIGH)
+ digitalWrite(ENA, HIGH); // Enable Motor A
+ digitalWrite(ENB, HIGH); // Enable Motor B
+ // Stop motors initially
+stopMotors();
+ Serial.println("System Ready!");
+ }
+ void loop() {
+ if (bluetooth.available() > 0) {
+ char command = bluetooth.read();
+ Serial.print("Received Command: ");
+ Serial.println(command); // Print the received command
+ switch (command) {
+ case ’F’: // Move Forward
+ Serial.println("Moving Forward");
+ moveForward();
+ break;
+ case ’B’: // Move Backward
+ Serial.println("Moving Backward");
+ moveBackward();
+ break;
+ case ’L’: // Turn Left
+ Serial.println("Turning Left");
+ turnLeft();
+ break;
+ case ’R’: // Turn Right
+ Serial.println("Turning Right");
+ turnRight();
+ break;
+ case ’S’: // Stop
+ Serial.println("Stopping");
+ stopMotors();
+ break;
+ default:
+ Serial.println("Unknown Command");
+ break;
+}
+ }
+ }
+ // Function to move forward
+ void moveForward() {
+ digitalWrite(IN1, HIGH);
+ digitalWrite(IN2, LOW);
+ digitalWrite(IN3, HIGH);
+ digitalWrite(IN4, LOW);
+ }
+ // Function to move backward
+ void moveBackward() {
+ digitalWrite(IN1, LOW);
+ digitalWrite(IN2, HIGH);
+ digitalWrite(IN3, LOW);
+ digitalWrite(IN4, HIGH);
+ }
+ // Function to turn left (one wheel moves forward, the other stops)
+ void turnLeft() {
+ digitalWrite(IN1, LOW); // Left motor stops
+ digitalWrite(IN2, LOW);
+ digitalWrite(IN3, HIGH); // Right motor moves forward
+ digitalWrite(IN4, LOW);
+ delay(500); // Adjust delay for turning angle
+ stopMotors(); // Stop after turning
+ }
+ // Function to turn right (one wheel moves forward, the other stops)
+ void turnRight() {
+ digitalWrite(IN1, HIGH); // Left motor moves forward
+ digitalWrite(IN2, LOW);
+ digitalWrite(IN3, LOW); // Right motor stops
+ digitalWrite(IN4, LOW);
+delay(500); // Adjust delay for turning angle
+ stopMotors(); // Stop after turning
+ }
+ // Function to stop motors
+ void stopMotors() {
+ digitalWrite(IN1, LOW);
+ digitalWrite(IN2, LOW);
+ digitalWrite(IN3, LOW);
+ digitalWrite(IN4, LOW);
+ }
